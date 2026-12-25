@@ -7,30 +7,32 @@
 get_perutimber_data(splist, max_distance = 0.2)
 }
 \arguments{
-\item{splist}{A character vector specifying the input taxon, each element
-including genus and specific epithet and, potentially, infraspecific rank,
-infraspecific name and author name.
+\item{splist}{A character vector specifying the input taxa. Each element
+should include a genus and specific epithet and, optionally, an
+infraspecific rank, infraspecific epithet, and author name.
 Only valid characters are allowed (see \code{\link[base:validEnc]{base::validEnc}}).}
 
-\item{max_distance}{match when comparing the submitted name with the closest
-name matches in the species listed in the "Catalogue of the timber forest
-species of the Amazon and the Peruvian Yunga". The distance used is a generalized
-Levenshtein distance that indicates the total number of insertions, deletions,
-and substitutions allowed to match the two names. It can be expressed as an
-integer or as the fraction of the binomial name.
-For example, a name with length 10, and a max_distance = 0.1, allow only one
-change (insertion, deletion, or substitution). A max_distance = 2, allows two
-changes.}
+\item{max_distance}{Maximum generalized Levenshtein distance allowed when
+comparing a submitted name with the closest reference name in the
+catalogue. It can be expressed as an integer (number of insertions,
+deletions, or substitutions) or as a fraction of the binomial name length.
+For example, for a name of length 10, \code{max_distance = 0.1} allows one
+change, while \code{max_distance = 2} allows two changes.}
 }
 \value{
-A table with the accepted name and catalog data of the species.
+A \code{data.frame} containing the matched species and catalog metadata
+with columns: \code{names_submitted}, \code{accepted_name}, \code{accepted_name_author},
+\code{accepted_family}, \code{common_name}, \code{accepted_name_rank}, \code{habit},
+\code{plant_height_m}, \code{regions}, \code{elevation_m}, and \code{uses}.
+Returns an empty \code{data.frame} with the same columns if no matches are
+found or \code{splist} is empty.
 }
 \description{
-This function takes a species list and tries to match a name in the Catalogue
-of the timber forest species of the Amazon and the Peruvian Yunga, subseting
-information for each species. If the name_submitted is a valid name, it will
-be the duplicated in accepted_name column, else the accepted_name column will
-display the closest name given the maximum distance defined in \code{max_distance}
+Matches a vector of plant names against the "Catalogue of the timber forest
+species of the Amazon and the Peruvian Yunga" and returns the corresponding
+catalog information for every matched taxon. If a submitted name is valid,
+\code{accepted_name} matches it directly; otherwise, \code{accepted_name} returns the
+closest accepted name within \code{max_distance}.
 }
 \examples{
 splist <- c("Euterpe precatoria var. precatorio",

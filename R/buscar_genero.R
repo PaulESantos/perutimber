@@ -2,45 +2,33 @@
 # Function to wrap .genus_search for multiple genus names
 #' @keywords internal
 .genus_search_multiple <- function(gen_pos) {
-  # Length of genus positions
-  n_positions <- length(gen_pos)
-  # List to result
-  gen_pos_mult <- list()
-  # Loop to apply the individual functions
-  for (i in seq_len(n_positions)) {
-    gen_pos_mult[[i]] <- .genus_search(gen_pos[i])
+  if (all(is.na(gen_pos))) {
+    return(list(NA_integer_))
   }
-  if(!all(is.na(gen_pos))) {
-    # Genus names in the list
-    names(gen_pos_mult) <- perutimber::tab_perutimber_position$genus[gen_pos]
-  }
-  # Return the list with the positions
-  return(gen_pos_mult)
+  idx <- .get_pt_index()
+  gen_pos_mult <- lapply(gen_pos, .genus_search)
+  names(gen_pos_mult) <- idx$genus_names[gen_pos]
+  gen_pos_mult
 }
 
 #-------------------------------------------------------#
-# Transform group match into actual genus positions
+# Transform genus index positions into actual row indices
+# Uses hash-backed genus_index so non-contiguous genera
+# (e.g. Virola split across Myristicaceae & Violaceae)
+# are always returned completely.
 #' @keywords internal
 .genus_search <- function(group_pos) {
-  #group_pos = result from group_search
-  if (all(is.na(group_pos))) {
-    return(NA)
-  } else {
-    # Identify their actual positions
-    gen_pos <- NULL
-    for (k in seq_along(group_pos)) {
-      # Get the genus start and end position
-      genus_sequence <- c(group_pos[k], group_pos[k] + 1)
-      tab_gen_pos <- perutimber::tab_perutimber_position[genus_sequence, 1]
-      # For the last one sequence to the end of the table
-      if (is.na(tab_gen_pos[2])) {
-        gen_pos <- c(gen_pos, tab_gen_pos[1]:nrow(perutimber::tab_perutimber))
-      } else {
-        # Now sequence over it
-        gen_pos <- c(gen_pos, tab_gen_pos[1]:(tab_gen_pos[2] - 1))
-      }
-    }
-    # Generate a vector to use for searching
-    return(gen_pos)
+  if (length(group_pos) == 0L || all(is.na(group_pos))) {
+    return(NA_integer_)
   }
+  idx <- .get_pt_index()
+  valid <- group_pos[!is.na(group_pos)]
+  if (length(valid) == 0L) {
+    return(NA_integer_)
+  }
+  matched_rows <- unlist(idx$genus_index[valid], use.names = FALSE)
+  if (length(matched_rows) == 0L) {
+    return(NA_integer_)
+  }
+  sort(unique(as.integer(matched_rows)))
 }

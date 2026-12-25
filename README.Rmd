@@ -27,7 +27,9 @@ knitr::opts_chunk$set(
 
 
 
-The R package, `perutimber`, provides easy access to taxonomic information for over 1,300 vascular plant species found in the **"Catalogue of the timber forest species of the Amazon and the Peruvian Yunga"**. This package is based on the authoritative publication by [Vásquez Martínez and Rojas Gonzáles (2022) titled "Catálogo de las especies forestales maderables de la Amazonía y la Yunga Peruana" in Revista Forestal del Perú 37(3, Número Especial): 5-138](https://revistas.lamolina.edu.pe/index.php/rfp/article/view/1956). With `perutimber`, researchers and enthusiasts alike can efficiently explore and analyze the timber plant species.
+The R package `perutimber` provides fast access to taxonomic and ecological information for **1,343 taxon records** (**1,337 unique accepted names**) from the **"Catalogue of the timber forest species of the Amazon and the Peruvian Yunga"**, based on [Vásquez Martínez and Rojas Gonzáles (2022), "Catálogo de las especies forestales maderables de la Amazonía y la Yunga Peruana", Revista Forestal del Perú 37(3, Número Especial): 5-138](https://revistas.lamolina.edu.pe/index.php/rfp/article/view/1956).
+
+Name reconciliation uses a staged pipeline combining standardized exact matching (case-insensitive; ignores extra whitespace, `cf.`, `aff.`, and `_`) with optional fuzzy matching via generalized Levenshtein distance.
 
 ## Installation
 
@@ -49,7 +51,7 @@ pak::pak("PaulESantos/perutimber")
 
 ## Basic usage
 
-- Check if species name it listed in the data base:
+- Check whether species names are listed in the database:
 
 ```{r sps_search}
 library(perutimber)
@@ -63,14 +65,14 @@ sps_list <- c("Pentaplaris davidsmithii",
 
 ```
 
- -  `perutimber::search_perutimber` function can be used over a vector of species names. You can pass a character vector containing multiple species names as an argument to the function, and it will check whether each of those species names is listed in the data. The function will return a character vector indicating whether each species name is present or not. Here's an example:
+- `perutimber::search_perutimber()` accepts a character vector of species names and returns a character vector of the same length indicating whether each name is an exact standardized match (`"Present"`), a fuzzy match within `max_distance` (`"P_updated_name"`), or not found (`""`):
 
  
 ```{r vect_search}
 perutimber::search_perutimber(splist = sps_list)
 ```
 
- - `perutimber::search_perutimber` can be used with a data.frame or tibble. Here's an example of how to use it:
+- `perutimber::search_perutimber()` can also be used inside a `data.frame` or `tibble`:
  
 ```{r tbl_search}
  # base R
@@ -88,7 +90,7 @@ sps_tbl |>
 
 ```
 
-- `perutimber::get_perutimber_data()` allows access to information provided in the "Catalogue of the timber forest species of the Amazon and the Peruvian Yunga", to obtain information for a specific species, a species name vector must be provided as input. The function returns a data frame containing basic information for each species, such as its common and scientific names.
+- `perutimber::get_perutimber_data()` retrieves ecological and use metadata from the catalogue for all matched species in a character vector (including common names, habit, height, regions, elevation, and uses):
 
 ```{r get_data}
 perutimber::get_perutimber_data(sps_list)

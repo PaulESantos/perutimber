@@ -2,17 +2,26 @@
 #' @keywords internal
 .find_mat <- function(x, pattern) {
   n_c <- nchar(x)
-  n_p <- nchar(pattern) - 1
-  return(substr(x, n_c - n_p, n_c) == pattern)
+  n_p <- nchar(pattern)
+  if (is.na(n_c) || n_c < n_p) {
+    return(FALSE)
+  }
+  substr(x, n_c - n_p + 1L, n_c) == pattern
 }
 
 # find lati or late
 .sub_lat <- function(x) {
-  if (all(substr(x, 1, 4) %in% c("LATE", "LATI"))) {
-    substring(x, 1, 4) <- "LATE"
-    x2 <- x
-    substring(x2, 1, 4) <- "LATI"
-    return(c(x, x2))
+  if (length(x) == 0L || any(is.na(x))) {
+    return(x)
+  }
+  pref <- substr(x, 1, 4)
+  if (any(pref %in% c("LATE", "LATI"))) {
+    x_late <- x
+    x_lati <- x
+    has_lat <- pref %in% c("LATE", "LATI")
+    substring(x_late[has_lat], 1, 4) <- "LATE"
+    substring(x_lati[has_lat], 1, 4) <- "LATI"
+    return(unique(c(x, x_late, x_lati)))
   } else {
     return(x)
   }
@@ -48,24 +57,27 @@
   commons <- which(.find_common(x))
   n_c <- nchar(x)
   n_p <- nchar(names(commons))
-  if (length(n_p) != 0) {
-    base_str <- substr(x, 1, n_c - n_p)
-    sub_str <-
-      list(
-        "EI" = 1:3,
-        "II" = 2:3,
-        "I" = 2:3,
-        "IAE" = 2:5,
-        "AE" = 2:5,
-        "IIFOLIA" = c(6, 8),
-        "IIFLORA" = c(7, 9),
-        "IFOLIA" = c(6, 8),
-        "IFLORA" = c(7, 9),
-        "IODES" = 10:12,
-        "OIDES" = 10:12,
-        "ODES" = 10:12
-      )
-    x <- paste0(base_str, names(sub_str)[sub_str[[commons]]])
+  if (length(n_p) != 0L) {
+    sub_str <- list(
+      "EI" = 1:3,
+      "II" = 2:3,
+      "I" = 2:3,
+      "IAE" = 2:5,
+      "AE" = 2:5,
+      "IIFOLIA" = c(6, 8),
+      "IIFLORA" = c(7, 9),
+      "IFOLIA" = c(6, 8),
+      "IFLORA" = c(7, 9),
+      "IODES" = 10:12,
+      "OIDES" = 10:12,
+      "ODES" = 10:12
+    )
+    variants <- unlist(lapply(seq_along(commons), function(j) {
+      idx_c <- commons[j]
+      base_str <- substr(x, 1, n_c - n_p[j])
+      paste0(base_str, names(sub_str)[sub_str[[idx_c]]])
+    }), use.names = FALSE)
+    x <- unique(variants)
   }
   result <- .sub_lat(x)
   return(result[result != x0])

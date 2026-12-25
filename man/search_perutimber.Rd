@@ -2,51 +2,50 @@
 % Please edit documentation in R/search_perutimber.R
 \name{search_perutimber}
 \alias{search_perutimber}
-\title{Search species name present in the  Catalogue of the timber forest species of
-the Amazon and the Peruvian Yunga}
+\title{Search species names in the Catalogue of the timber forest species of the
+Amazon and the Peruvian Yunga}
 \usage{
 search_perutimber(splist, max_distance = 0.2)
 }
 \arguments{
-\item{splist}{A character vector specifying the input taxon, each element
-including genus and specific epithet and, potentially, infraspecific rank,
-infraspecific name and author name.
+\item{splist}{A character vector specifying the input taxa. Each element
+should include a genus and specific epithet and, optionally, an
+infraspecific rank, infraspecific epithet, and author name.
 Only valid characters are allowed (see \code{\link[base:validEnc]{base::validEnc}}).}
 
-\item{max_distance}{match when comparing the submitted name with the closest
-name matches in the species listed in the "Catalogue of the timber forest
-species of the Amazon and the Peruvian Yunga". The distance used is a generalized
-Levenshtein distance that indicates the total number of insertions, deletions,
-and substitutions allowed to match the two names. It can be expressed as an
-integer or as the fraction of the binomial name.
-For example, a name with length 10, and a max_distance = 0.1, allow only one
-change (insertion, deletion, or substitution). A max_distance = 2, allows two
-changes.}
+\item{max_distance}{Maximum generalized Levenshtein distance allowed when
+comparing a submitted name with the closest reference name in the
+catalogue. It can be expressed as an integer (number of insertions,
+deletions, or substitutions) or as a fraction of the binomial name length.
+For example, for a name of length 10, \code{max_distance = 0.1} allows one
+change, while \code{max_distance = 2} allows two changes.}
 }
 \value{
-A character vector that can have three different output values. The first
-value, "Present," indicates whether the species name is fully matched with the
-names listed in the 'Catalogue of the timber forest species of the Amazon and the
-Peruvian Yunga'. The second value, "P_updated_name," provides a fuzzy matching of
-species names. If a species name is not listed in the catalogue, the third value
-returned will be an empty string.
+A character vector of the same length as \code{splist} with three
+possible values:
+\itemize{
+\item \code{"Present"}: exact standardized match found in the catalogue
+(case-insensitive; ignores extra whitespace, \code{cf.}, \code{aff.}, and \verb{_}).
+\item \code{"P_updated_name"}: fuzzy or approximate match found within
+\code{max_distance}.
+\item \code{""}: no match found in the catalogue.
+}
 }
 \description{
-This function takes a species list and tries to match a name in the Catalogue
-of the timber forest species of the Amazon and the Peruvian Yunga, checking
-if the name is listed in tha dataset.
+Checks whether each name in a character vector is present in the
+"Catalogue of the timber forest species of the Amazon and the Peruvian Yunga".
+Matching is performed via a staged pipeline (exact standardized match first,
+followed by optional fuzzy matching).
 }
 \examples{
-
-# Search for multiple species vector
+# Search for multiple species in a vector
 splist <- c("Euterpe precatoria var. precatorio",
             "Welfia alfredi",
             "Hibiscus abelmoschus var. betulifolius")
-get_perutimber_data(splist)
+search_perutimber(splist)
 
-# Search for multiple species data.frame
-# base
+# Search for multiple species in a data.frame
 df_splist <- data.frame(splist = splist)
-df_splist$peutimber <- search_perutimber(df_splist$splist)
+df_splist$perutimber <- search_perutimber(df_splist$splist)
 
 }

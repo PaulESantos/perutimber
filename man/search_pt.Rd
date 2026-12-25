@@ -3,7 +3,7 @@
 \name{search_pt}
 \alias{search_pt}
 \title{Search plant names according to the Catalogue of the timber forest species of
-the Amazon and the Peruvian Yunga.}
+the Amazon and the Peruvian Yunga}
 \usage{
 search_pt(
   splist,
@@ -15,52 +15,68 @@ search_pt(
 )
 }
 \arguments{
-\item{splist}{A character vector specifying the input taxon, each element
-including genus and specific epithet and, potentially, infraspecific rank,
-infraspecific name and author name.
+\item{splist}{A character vector specifying the input taxa. Each element
+should include a genus and specific epithet and, optionally, an
+infraspecific rank, infraspecific epithet, and author name.
 Only valid characters are allowed (see \code{\link[base:validEnc]{base::validEnc}}).}
 
-\item{max_distance}{match when comparing the submitted name with the closest
-name matches in the species listed in the "Catalogue of the timber forest
-species of the Amazon and the Peruvian Yunga". The distance used is a generalized
-Levenshtein distance that indicates the total number of insertions, deletions,
-and substitutions allowed to match the two names. It can be expressed as an
-integer or as the fraction of the binomial name.
-For example, a name with length 10, and a max_distance = 0.1, allow only one
-change (insertion, deletion, or substitution). A max_distance = 2, allows two
-changes.}
+\item{max_distance}{Maximum generalized Levenshtein distance allowed when
+comparing a submitted name with the closest reference name in the
+catalogue. It can be expressed as an integer (number of insertions,
+deletions, or substitutions) or as a fraction of the binomial name length.
+For example, for a name of length 10, \code{max_distance = 0.1} allows one
+change, while \code{max_distance = 2} allows two changes.}
 
-\item{show_correct}{If TRUE, a column is added to the final result indicating
-whether the binomial name was exactly matched (TRUE), or if it is misspelled
-(FALSE).}
+\item{show_correct}{Logical. If \code{TRUE}, adds a logical \code{Correct} column
+indicating whether the submitted name had an exact match
+(\code{match_type == "exact"}).}
+
+\item{genus_fuzzy}{Logical. If \code{TRUE}, allows fuzzy matching of genus names
+and global fuzzy fallback when no match is found within exact genus
+candidates. Defaults to \code{FALSE}.}
+
+\item{grammar_check}{Logical. If \code{TRUE}, tests common Latin orthographic
+variants (e.g. \code{-i}/\code{-ii}/\code{-ei}, \code{-ae}/\code{-iae}, \code{-ifolia}/\code{-iifolia})
+before falling back to fuzzy matching. Defaults to \code{FALSE}.}
+
+\item{progress_bar}{Logical. If \code{TRUE}, displays a text progress bar for
+queries that are not resolved in the vectorized exact-match stage.
+Defaults to \code{FALSE}.}
 }
 \value{
-A data frame
-See \code{\link[perutimber:tab_perutimber]{perutimber::tab_perutimber}} for more
-details.
+A \code{data.frame} containing \code{name_submitted} and matched columns from
+\code{\link[perutimber:tab_perutimber]{perutimber::tab_perutimber}}, or
+\code{NULL} when no matches are found or \code{splist} is empty.
 }
 \description{
-Allow plant search plant taxa names listed in the "Catalogue of the timber
-forest species of the Amazon and the Peruvian Yunga". Connects to the data
-listed in the catalog and validates if  species its present, removing
-orthographic errors in plant names.
+Reconciles plant taxon names against the "Catalogue of the timber forest
+species of the Amazon and the Peruvian Yunga" using a staged exact,
+grammatical, and fuzzy matching pipeline.
 }
 \details{
-The function tries to match a names in the "Catalogue of the timber forest
-species of the Amazon and the Peruvian Yunga", which has a corresponding
-accepted valid name (accepted_name). If the input name is a valid name,
-it will be the duplicated in accepted_name column.
+Duplicate standardized inputs are deduplicated internally and mapped back to
+the original input order. The algorithm applies three stages:
+\enumerate{
+\item Vectorized exact matching on normalized binomial/infraspecific keys.
+\item Genus resolution (exact or fuzzy when \code{genus_fuzzy = TRUE}), resolving
+ties by preferring genera that contain the exact specific epithet.
+\item Within-genus matching (direct epithet, optional grammar variants, and
+single-pass Levenshtein fuzzy matching).
+}
 
-The algorithm will first try to exactly match the binomial names provided in
-\code{splist}. If no match is found, it will try to find the closest name given the
-maximum distance defined in \code{max_distance}.
-Note that only binomial names with valid characters are allowed in this
-function.
+The returned \code{data.frame} includes auditable attributes:
+\itemize{
+\item \code{match.names}: logical \code{data.frame} of matched taxonomic components.
+\item \code{match_type}: character vector (\code{"exact"}, \code{"fuzzy_genus_exact_epithet"},
+\code{"grammar"}, \code{"fuzzy"}, or \code{NA}).
+\item \code{match_distance}: numeric vector of edit distances.
+\item \code{matched_mult}: submitted names with multiple tied matches (when present).
+}
 }
 \references{
 Vásquez Martínez and Rojas Gonzáles (2022) titled "Catálogo de las
 especies forestales maderables de la Amazonía y la Yunga Peruana" in Revista
-Forestal del Perú 37(3, Número Especial): 5-138
+Forestal del Perú 37(3, Número Especial): 5-138.
 https://revistas.lamolina.edu.pe/index.php/rfp/article/view/1956.
 }
 \keyword{internal}

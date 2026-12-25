@@ -4,6 +4,21 @@
 #' @keywords internal
 
 .splist_classify <- function(x) {
+  col_names <- c(
+    "Species",
+    "Genus",
+    "Epithet",
+    "Author",
+    "Subspecies",
+    "Variety",
+    "Subvariety",
+    "Forma",
+    "Subforma"
+  )
+  if (length(x) == 0L) {
+    return(matrix(character(0), nrow = 0L, ncol = length(col_names),
+                  dimnames = list(NULL, col_names)))
+  }
   # Infrataxa identifiers
   infrasp <- c("subsp.", "ssp.", "var.", "subvar.",
                "forma", "f.", "subf.")
@@ -64,20 +79,22 @@
 
   # Check for infrataxa
   if (n > 2) {
-    # Connect previous and next name to check for infras
+    # Connect previous and next name to check for infras without vector recycling
     x_split_i_paste <- x_split_i
-    x_split_i_paste[2:n] <- paste(substr(x_split_i[1:(n - 1)], 1, 1),
-                                  x_split_i[2:n],
-                                  substr(x_split_i[3:n],1 , 1))
+    prev_char <- substr(x_split_i[1:(n - 1)], 1, 1)
+    next_char <- c(substr(x_split_i[3:n], 1, 1), "")
+    x_split_i_paste[2:n] <- paste(prev_char, x_split_i[2:n], next_char)
 
-    infra_check <- sapply(as.list(Infrasp_cat_reg),
-                          function(x, y) {
-                            regexpr(x, y) == 1
-                          },
-                          x_split_i_paste)
-    infra_id <- rowSums(infra_check) > 0
-
-
+    infra_check <- vapply(
+      Infrasp_cat_reg,
+      function(pat, y) regexpr(pat, y) == 1L,
+      logical(n),
+      y = x_split_i_paste
+    )
+    if (!is.matrix(infra_check)) {
+      infra_check <- matrix(infra_check, nrow = n)
+    }
+    infra_id <- rowSums(infra_check) > 0L
 
     # if there is none get only the author name
     if (!any(infra_id)) {
@@ -85,23 +102,24 @@
                          collapse = " ")
     } else {
       # If it has infra categories, get them
-
-      n_infra <- sum(infra_id) # Number of infra categories
       pos <- which(infra_id)
-      for (i in 1:n_infra) {
-        # do it for all infra names
-        # Get the position of the infra
-        pos_1 <- pos[i] + 1
-        pos_out <- which(infra_check[pos[i], ]) + 3
-        output[pos_out] <- x_split_i[pos_1]
+      last_pos_1 <- 0L
+      for (i in seq_along(pos)) {
+        pos_1 <- pos[i] + 1L
+        if (pos_1 <= n) {
+          pos_out <- which(infra_check[pos[i], ])[1L] + 3L
+          output[pos_out] <- x_split_i[pos_1]
+          last_pos_1 <- pos_1
+        }
       }
-      if (n > pos_1) {
-        # get the author
-        output[3] <- paste(x_split_i[(pos_1 + 1):n],
+      if (last_pos_1 > 0L && n > last_pos_1) {
+        # get the author after last infrataxon
+        output[3] <- paste(x_split_i[(last_pos_1 + 1L):n],
                            collapse = " ")
       }
-      if (pos[1] > 3) { # Author names before infras
-        output[3] <- paste(x_split_i[3:(pos[1] - 1)],
+      if (pos[1L] > 3L) {
+        # Author names before infras
+        output[3] <- paste(x_split_i[3L:(pos[1L] - 1L)],
                            collapse = " ")
       }
     }

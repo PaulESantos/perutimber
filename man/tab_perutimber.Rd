@@ -3,41 +3,44 @@
 \docType{data}
 \name{tab_perutimber}
 \alias{tab_perutimber}
-\title{List of Plant Species Name accordingly with the Catalogue of the timber forest
-species of the Amazon and the Peruvian Yunga.}
+\title{List of plant species names according to the Catalogue of the timber forest
+species of the Amazon and the Peruvian Yunga}
 \format{
-A tibble with the following columns:
-\describe{\item{id_cat}{The fixed species id of the input taxon in Catalogue of the timber forest species of the Amazon and the Peruvian Yunga - CTSAPY.}
-\item{input_genus}{A character vector. The input genus of the corresponding species name listed in CTSAPY.}
-\item{input_epitheton}{A character vector. The specific epithet of the corresponding species name listed in CTSAPY.}
-\item{rank}{A character vector. The taxonomic rank: "species","subspecies", "variety", of the corresponding species name listed in CTSAPY.}
-\item{input_subspecies_epitheton}{A character vector. If the indicated rank is below species, the subspecies epithet input of the corresponding species name listed in CTSAPY.}
-\item{taxonomic_status}{A character vector. description if a taxon is classified as ‘accepted’, ‘synonym’, ‘no opinion’. According to the Taxonomic Name Resolution Service - TNRS.}
-\item{accepted_name}{A character vector. The list of the accepted plant taxa names according to the Taxonomic Name Resolution Service - TNRS.}
-\item{accepted_family}{A character vector. The corresponding family name of the accepted_name.}
-\item{accepted_name_author}{A character vector. The corresponding author name of the accepted_name, staying empty if the taxonomic_status is "Synonym" or "No opinion".}
-\item{tnrs_name_id}{A character vector. The accepted_name_id according to the Taxonomic Name Resolution Service - TNRS output.}
-\item{accepted_name_url}{A character vector. The accepted_name information url.}
-\item{source}{A character vector. The accepted_name information source.}}
+A \code{data.frame} with 1,343 rows and 12 columns:
+\describe{
+\item{id_cat}{A character vector. Fixed species identifier of the input taxon in the Catalogue of the timber forest species of the Amazon and the Peruvian Yunga (CTSAPY).}
+\item{input_genus}{A character vector. Input genus of the corresponding species name listed in CTSAPY.}
+\item{input_epitheton}{A character vector. Specific epithet of the corresponding species name listed in CTSAPY.}
+\item{rank}{A character vector. Taxonomic rank (\code{"species"}, \code{"subspecies"}, \code{"variety"}).}
+\item{input_subspecies_epitheton}{A character vector. Infraspecific epithet when rank is below species.}
+\item{taxonomic_status}{A character vector. Taxonomic status (\code{"Accepted"}, \code{"Synonym"}, \code{"No opinion"}) according to TNRS.}
+\item{accepted_name}{A character vector. Accepted plant taxon name according to TNRS.}
+\item{accepted_family}{A character vector. Family name of \code{accepted_name}.}
+\item{accepted_name_author}{A character vector. Authorship of \code{accepted_name}.}
+\item{tnrs_name_id}{A character vector. Identifier from TNRS output.}
+\item{accepted_name_url}{A character vector. URL with taxon information.}
+\item{source}{A character vector. Source database reported by TNRS.}
+}
 }
 \usage{
 tab_perutimber
 }
 \description{
-The 'tab_perutimber' contains records belonging to all the timber forest
-species the Amazon and the Peruvian Yunga.
+\code{tab_perutimber} contains taxonomic records belonging to all timber forest
+species of the Amazon and the Peruvian Yunga (1,343 rows representing
+1,337 unique accepted names).
 }
 \examples{
-
 data(tab_perutimber)
 str(tab_perutimber)
-
 }
 \references{
-Catalogue of the timber forest species of the Amazon and the Peruvian Yunga.
+Vásquez Martínez, R., & Rojas Gonzáles, R. D. P. (2022). Catálogo de las
+especies forestales maderables de la Amazonía y la Yunga Peruana. Revista
+Forestal del Perú, 37(3, Número Especial), 5-138.
 Boyle, B. L., Matasci, N., Mozzherin, D., Rees, T., Barbosa, G. C.,
 Kumar Sajja, R., & Enquist, B. J. (2021). Taxonomic Name Resolution Service,
-version 5.0. In Botanical Information and Ecology Network. https://tnrs.biendata.org/ ,
-Accessed Mar 21, 2023.
+version 5.0. Botanical Information and Ecology Network.
+https://tnrs.biendata.org/ (accessed Mar 21, 2023).
 }
 \keyword{datasets}

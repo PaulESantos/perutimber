@@ -3,30 +3,25 @@
 \docType{data}
 \name{tab_perutimber_position}
 \alias{tab_perutimber_position}
-\title{List of the number positions of the first 3 letters of the species name in
-the tab_perutimber}
+\title{Row positions of the first 3 letters of genus names in \code{tab_perutimber}}
 \format{
-A data frame with 399 observations on the following 3 variables.
+A \code{data.frame} with 399 rows and 3 columns:
 \describe{
-\item{position}{A character vector. It is the position of
-the first 3 letters of the species name in the tab_perutimber.}
-\item{triphthong}{A character vector. First 3 letters of the species
-name in the tab_perutimber.}
-\item{genus}{A character vector.
-Corresponding Genus name.} }
+\item{position}{An integer vector. Starting row position of the genus in \code{tab_perutimber}.}
+\item{triphthong}{A character vector. First three letters of the genus name.}
+\item{genus}{A character vector. Corresponding uppercase genus name.}
+}
 }
 \usage{
 tab_perutimber_position
 }
 \description{
-The 'tab_perutimber_position' reports the
-position (in term of number of rows) of the first three letters (triphthong)
-for the plant names stored in the variable 'accepted_name' of the table
-'tab_perutimber'. This indexing system speeds up of the search on the
-largest list using the package.
+\code{tab_perutimber_position} reports the starting row position of each genus
+and its first three letters (\code{triphthong}) in \code{tab_perutimber}. It is
+retained for backward compatibility; internal matching now uses a
+hash-based genus index built from \code{perutimber_sps_class}.
 }
 \examples{
-
 data(tab_perutimber_position)
 str(tab_perutimber_position)
 }

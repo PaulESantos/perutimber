@@ -1,52 +1,63 @@
 #' Search plant names according to the Catalogue of the timber forest species of
-#' the Amazon and the Peruvian Yunga.
+#' the Amazon and the Peruvian Yunga
 #'
-#' Allow plant search plant taxa names listed in the "Catalogue of the timber
-#' forest species of the Amazon and the Peruvian Yunga". Connects to the data
-#' listed in the catalog and validates if  species its present, removing
-#' orthographic errors in plant names.
+#' @description
+#' Reconciles plant taxon names against the "Catalogue of the timber forest
+#' species of the Amazon and the Peruvian Yunga" using a staged exact,
+#' grammatical, and fuzzy matching pipeline.
 #'
-#' @param splist A character vector specifying the input taxon, each element
-#' including genus and specific epithet and, potentially, infraspecific rank,
-#' infraspecific name and author name.
-#' Only valid characters are allowed (see \code{\link[base:validEnc]{base::validEnc}}).
+#' @param splist A character vector specifying the input taxa. Each element
+#'   should include a genus and specific epithet and, optionally, an
+#'   infraspecific rank, infraspecific epithet, and author name.
+#'   Only valid characters are allowed (see \code{\link[base:validEnc]{base::validEnc}}).
 #'
-#' @param max_distance match when comparing the submitted name with the closest
-#' name matches in the species listed in the "Catalogue of the timber forest
-#' species of the Amazon and the Peruvian Yunga". The distance used is a generalized
-#' Levenshtein distance that indicates the total number of insertions, deletions,
-#' and substitutions allowed to match the two names. It can be expressed as an
-#' integer or as the fraction of the binomial name.
-#' For example, a name with length 10, and a max_distance = 0.1, allow only one
-#' change (insertion, deletion, or substitution). A max_distance = 2, allows two
-#' changes.
+#' @param max_distance Maximum generalized Levenshtein distance allowed when
+#'   comparing a submitted name with the closest reference name in the
+#'   catalogue. It can be expressed as an integer (number of insertions,
+#'   deletions, or substitutions) or as a fraction of the binomial name length.
+#'   For example, for a name of length 10, `max_distance = 0.1` allows one
+#'   change, while `max_distance = 2` allows two changes.
 #'
-#' @param show_correct If TRUE, a column is added to the final result indicating
-#' whether the binomial name was exactly matched (TRUE), or if it is misspelled
-#' (FALSE).
+#' @param show_correct Logical. If `TRUE`, adds a logical `Correct` column
+#'   indicating whether the submitted name had an exact match
+#'   (`match_type == "exact"`).
 #'
+#' @param genus_fuzzy Logical. If `TRUE`, allows fuzzy matching of genus names
+#'   and global fuzzy fallback when no match is found within exact genus
+#'   candidates. Defaults to `FALSE`.
+#'
+#' @param grammar_check Logical. If `TRUE`, tests common Latin orthographic
+#'   variants (e.g. `-i`/`-ii`/`-ei`, `-ae`/`-iae`, `-ifolia`/`-iifolia`)
+#'   before falling back to fuzzy matching. Defaults to `FALSE`.
+#'
+#' @param progress_bar Logical. If `TRUE`, displays a text progress bar for
+#'   queries that are not resolved in the vectorized exact-match stage.
+#'   Defaults to `FALSE`.
 #'
 #' @details
+#' Duplicate standardized inputs are deduplicated internally and mapped back to
+#' the original input order. The algorithm applies three stages:
+#' 1. Vectorized exact matching on normalized binomial/infraspecific keys.
+#' 2. Genus resolution (exact or fuzzy when `genus_fuzzy = TRUE`), resolving
+#'    ties by preferring genera that contain the exact specific epithet.
+#' 3. Within-genus matching (direct epithet, optional grammar variants, and
+#'    single-pass Levenshtein fuzzy matching).
 #'
-#' The function tries to match a names in the "Catalogue of the timber forest
-#' species of the Amazon and the Peruvian Yunga", which has a corresponding
-#' accepted valid name (accepted_name). If the input name is a valid name,
-#' it will be the duplicated in accepted_name column.
+#' The returned `data.frame` includes auditable attributes:
+#' - `match.names`: logical `data.frame` of matched taxonomic components.
+#' - `match_type`: character vector (`"exact"`, `"fuzzy_genus_exact_epithet"`,
+#'   `"grammar"`, `"fuzzy"`, or `NA`).
+#' - `match_distance`: numeric vector of edit distances.
+#' - `matched_mult`: submitted names with multiple tied matches (when present).
 #'
-#' The algorithm will first try to exactly match the binomial names provided in
-#' `splist`. If no match is found, it will try to find the closest name given the
-#' maximum distance defined in `max_distance`.
-#' Note that only binomial names with valid characters are allowed in this
-#' function.
-#'
-#' @return A data frame
-#' See \code{\link[perutimber:tab_perutimber]{perutimber::tab_perutimber}} for more
-#' details.
+#' @return A `data.frame` containing `name_submitted` and matched columns from
+#'   \code{\link[perutimber:tab_perutimber]{perutimber::tab_perutimber}}, or
+#'   `NULL` when no matches are found or `splist` is empty.
 #'
 #' @references Vásquez Martínez and Rojas Gonzáles (2022) titled "Catálogo de las
-#' especies forestales maderables de la Amazonía y la Yunga Peruana" in Revista
-#' Forestal del Perú 37(3, Número Especial): 5-138
-#' https://revistas.lamolina.edu.pe/index.php/rfp/article/view/1956.
+#'   especies forestales maderables de la Amazonía y la Yunga Peruana" in Revista
+#'   Forestal del Perú 37(3, Número Especial): 5-138.
+#'   https://revistas.lamolina.edu.pe/index.php/rfp/article/view/1956.
 #'
 #' @keywords internal
 search_pt <- function(splist,
@@ -62,6 +73,10 @@ search_pt <- function(splist,
   }
   .names_check(splist, "splist")
 
+  if (length(splist) == 0L) {
+    return(NULL)
+  }
+
   # Fix species name
   splist_std <- .names_standardize(splist)
 
@@ -71,7 +86,7 @@ search_pt <- function(splist,
   # Check binomial
   .check_binomial(splist_class, splist)
 
-  # Now match
+  # Now match (staged, deduplicated, typed output)
   matching <- .match_algorithm(splist_class,
                                max_distance,
                                progress_bar = progress_bar,
@@ -79,39 +94,31 @@ search_pt <- function(splist,
                                grammar_check = grammar_check)
 
   # Elaborate the return object
-  ## Return Null if it did not find anything
-  if (all(is.na(matching))) {
+  ## Return NULL if it did not find anything
+  if (all(is.na(matching$matched_id))) {
     result_final <- NULL
-    ## Return the matrix with matched species
   } else {
-    comb_match <- matching[, -(1:2), drop = FALSE]
-    # keep homonyms to the warning
-    ho_pos <- ncol(comb_match)
-    homonyms <- as.logical(comb_match[, ho_pos])
+    homonyms <- matching$homonyms
     homonyms[is.na(homonyms)] <- FALSE
-    comb_match <- comb_match[, -ho_pos, drop = FALSE]
 
-    comb_match <- as.matrix(apply(comb_match, 2, as.logical))
-
-    if (ncol(comb_match) == 1) { # If only one column, need to be transposed
-      comb_match <- t(comb_match)
-    }
-    # Transform in data.frame
-    comb_match <- as.data.frame(comb_match)
-    names_col <-
-      colnames(perutimber::perutimber_sps_class)[-c(1,
-                                                    ncol(perutimber::perutimber_sps_class))]
-
+    comb_match <- as.data.frame(matching$match_flags)
+    names_col <- colnames(perutimber::perutimber_sps_class)[
+      -c(1, ncol(perutimber::perutimber_sps_class))
+    ]
     colnames(comb_match) <- paste(names_col, "match", sep = "_")
 
-    result_final <- data.frame("name_submitted" = splist,
-                               perutimber::tab_perutimber[matching[, 1], , drop = FALSE])
+    result_final <- data.frame(
+      "name_submitted" = splist,
+      perutimber::tab_perutimber[matching$matched_id, , drop = FALSE],
+      stringsAsFactors = FALSE
+    )
 
-    # Add whether the searched name matched each class,
-    # will be used in the summary function
+    # Add whether the searched name matched each class and auditable match metadata
     attributes(result_final)$match.names <- comb_match
-    # Remove row names
+    attributes(result_final)$match_type <- matching$match_type
+    attributes(result_final)$match_distance <- matching$match_distance
     rownames(result_final) <- NULL
+
     # Warning more than one match
     if (any(homonyms)) {
       warning(
@@ -134,8 +141,8 @@ search_pt <- function(splist,
                    " Try increasing the 'max_distance' argument."))
   } else {
     if (show_correct) {
-
-      result_final$Correct <- rowSums(comb_match[, 1:2, drop = FALSE]) == 2
+      result_final$Correct <- !is.na(matching$match_type) &
+        matching$match_type == "exact"
     }
   }
   return(result_final)

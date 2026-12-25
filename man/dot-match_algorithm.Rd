@@ -2,7 +2,7 @@
 % Please edit documentation in R/algoritmo_coincidencia.R
 \name{.match_algorithm}
 \alias{.match_algorithm}
-\title{The matching algorithm}
+\title{The staged matching algorithm (inspired by wcvpmatch)}
 \usage{
 .match_algorithm(
   splist_class,
@@ -14,6 +14,6 @@
 )
 }
 \description{
-The matching algorithm
+The staged matching algorithm (inspired by wcvpmatch)
 }
 \keyword{internal}

@@ -3,30 +3,33 @@
 \docType{data}
 \name{perutimber_data}
 \alias{perutimber_data}
-\title{List of Plant Species Name and information from the Catalogue of the timber forest
-species of the Amazon and the Peruvian Yunga.}
+\title{Plant species metadata from the Catalogue of the timber forest species of the
+Amazon and the Peruvian Yunga}
 \format{
-A tibble with the following columns:
-\describe{\item{accepted_name}{A character vector. The list of the accepted plant taxa names according to the Taxonomic Name Resolution Service - TNRS.}
-\item{accepted_name_author}{A character vector. The corresponding author name of the accepted_name, staying empty if the taxonomic_status is "Synonym" or "No opinion".}
-\item{accepted_family}{A character vector. The corresponding family name of the accepted_name.}
-\item{common_name}{A character vector. Listed all common names for each species.}
-\item{accepted_name_rank}{A character vector. Information about infraspecific status.}
-\item{habit}{A character vector.}
-\item{plant_height_m}{A character vector. The plant height range in meters.}
-\item{regions}{A character vector.}
-\item{elevation}{A character vector.}
-\item{uses}{A character vector.}}
+A \code{data.frame} with 1,337 rows and 10 columns:
+\describe{
+\item{accepted_name}{A character vector. Unique accepted plant taxon name according to TNRS.}
+\item{accepted_name_author}{A character vector. Authorship of \code{accepted_name}.}
+\item{accepted_family}{A character vector. Family name of \code{accepted_name}.}
+\item{common_name}{A character vector. Common names recorded for the species.}
+\item{accepted_name_rank}{A character vector. Taxonomic rank (\code{"species"}, \code{"subspecies"}, \code{"variety"}).}
+\item{habit}{A character vector. Growth habit.}
+\item{plant_height_m}{A character vector. Plant height range in meters.}
+\item{regions}{A character vector. Peruvian departments where the species is recorded.}
+\item{elevation_m}{A character vector. Elevation range in meters.}
+\item{uses}{A character vector. Reported timber or forestry uses.}
+}
 }
 \usage{
 perutimber_data
 }
 \description{
-The 'perutimber_dat' contains information from the Catalogue of the timber forest
-species of the Amazon and the Peruvian Yunga.
+\code{perutimber_data} contains unique accepted taxon records and ecological/use
+information from the Catalogue of the timber forest species of the Amazon
+and the Peruvian Yunga, matching \code{unique(tab_perutimber$accepted_name)}
+one-to-one.
 }
 \examples{
-
 data(perutimber_data)
 str(perutimber_data)
 }

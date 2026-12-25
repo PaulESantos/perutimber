@@ -3,21 +3,22 @@
 \docType{data}
 \name{perutimber_sps_class}
 \alias{perutimber_sps_class}
-\title{List of species name in tab_perutimber separeted by category}
+\title{Species names in \code{tab_perutimber} separated by taxonomic component}
 \format{
-A data.frame.
+A character matrix with 1,343 rows and 10 columns:
+\code{species}, \code{genus}, \code{epithet}, \code{author}, \code{subspecies}, \code{variety},
+\code{subvariety}, \code{forma}, \code{subforma}, and \code{id}.
 }
 \usage{
 perutimber_sps_class
 }
 \description{
-The 'perutimber_sps_class' includes all species separeted by genus, epithet, author,
-subspecies, variety, and id (position in the
-\code{tab_perutimber}).
+\code{perutimber_sps_class} stores all species from \code{tab_perutimber} parsed into
+uppercase components (genus, epithet, author, infraspecific ranks) and their
+row identifier (\code{id}).
 }
 \examples{
-
 data(perutimber_sps_class)
-
+head(perutimber_sps_class)
 }
 \keyword{datasets}

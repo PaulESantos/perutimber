@@ -1,0 +1,144 @@
+---
+title: "Taxonomic Name Matching Workflow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Taxonomic Name Matching Workflow}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+This vignette demonstrates how to validate plant names and retrieve catalog
+metadata with **perutimber**, including common edge cases encountered in
+forest inventory datasets.
+
+```{r setup}
+library(perutimber)
+```
+
+## 1. Quick presence check with `search_perutimber()`
+
+`search_perutimber()` takes a character vector of taxon names and returns a
+character vector of the same length:
+
+- `"Present"`: exact standardized match in the catalogue.
+- `"P_updated_name"`: fuzzy match found within `max_distance`.
+- `""`: no match found.
+
+```{r basic_search}
+splist <- c(
+  "Swietenia macrophylla",
+  "swietenia  macrophylla",
+  "Carapa guianensis",
+  "Welfia alfredi",
+  "Poa annua"
+)
+
+data.frame(
+  submitted = splist,
+  status = search_perutimber(splist),
+  stringsAsFactors = FALSE
+)
+```
+
+Standardization is automatic and case-insensitive: extra whitespace,
+underscores (`_`), `cf.`, `aff.`, and hybrid markers (`x`) are normalized
+before matching.
+
+## 2. Retrieving catalog metadata with `get_perutimber_data()`
+
+Use `get_perutimber_data()` to fetch ecological and forestry information for
+every matched species:
+
+```{r get_data}
+meta <- get_perutimber_data(c(
+  "Euterpe precatoria var. precatorio",
+  "Welfia alfredi",
+  "Guarea kunthiana",
+  "Poa annua"
+))
+meta[, c("names_submitted", "accepted_name", "accepted_family", "habit", "regions")]
+```
+
+## 3. Controlling matching sensitivity with `max_distance`
+
+`max_distance` accepts either:
+
+- A **fraction** in `(0, 1)` of the binomial length (default `0.2`), e.g. for a
+  15-character name, `0.2` allows up to `ceiling(15 * 0.2) = 3` edits.
+- An **integer** (`>= 1`) specifying the exact maximum Levenshtein edit
+  distance.
+
+```{r max_distance}
+query <- c("Welfia alfredi", "Cedrela odoratoo")
+
+data.frame(
+  query = query,
+  exact_only = search_perutimber(query, max_distance = 0),
+  dist_1 = search_perutimber(query, max_distance = 1),
+  dist_2 = search_perutimber(query, max_distance = 2),
+  stringsAsFactors = FALSE
+)
+```
+
+## 4. Auditing staged matches with `search_pt()`
+
+The internal helper `perutimber:::search_pt()` exposes the full staged
+matching output along with auditable attributes (`match_type`,
+`match_distance`, and `match.names`):
+
+```{r audit}
+res <- perutimber:::search_pt(
+  c(
+    "Swietenia macrophylla",
+    "Virola parkeri",
+    "Welfia alfredi",
+    "Swieteni macrophylla"
+  ),
+  max_distance = 1,
+  show_correct = TRUE,
+  genus_fuzzy = TRUE
+)
+
+data.frame(
+  submitted = res$name_submitted,
+  accepted = res$accepted_name,
+  status = res$taxonomic_status,
+  correct = res$Correct,
+  match_type = attr(res, "match_type"),
+  edit_dist = attr(res, "match_distance"),
+  stringsAsFactors = FALSE
+)
+```
+
+For inventories with many repeated species names, queries are deduplicated
+internally before matching and mapped back to the original input order,
+keeping lookups fast even on large species lists.
+
+## 5. Handling common edge cases
+
+### Latin orthographic variants (`grammar_check = TRUE`)
+
+```{r grammar}
+res_gram <- perutimber:::search_pt(
+  "Welfia alfredi",
+  max_distance = 0,
+  grammar_check = TRUE
+)
+res_gram[, c("name_submitted", "accepted_name", "taxonomic_status")]
+attr(res_gram, "match_type")
+```
+
+### Empty vectors and unmatched names
+
+```{r edge_cases}
+search_perutimber(character(0))
+nrow(get_perutimber_data(character(0)))
+search_perutimber(c("Foo bar", "Baz qux"))
+```
